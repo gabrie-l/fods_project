@@ -1,0 +1,14 @@
+# Ignore everything, then list the only files that belong in the repository:
+# the model, its data/training scripts, their config, and the README.
+*
+
+!.gitignore
+!README.md
+!prototype_model.py
+!utils.py
+!multislice_data.py
+!train_multislice.py
+
+!configs/
+configs/*
+!configs/merfish_multislice.yaml

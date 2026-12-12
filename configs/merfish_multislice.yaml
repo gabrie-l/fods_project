@@ -1,0 +1,46 @@
+data:
+  name: "merfish_mouse_colon"
+  h5ad_path: "/data1/lesliec/share/forGabriel/xu_merfish_pcol_dcol_WT_with_singler.h5ad"
+  cpdb_zip_path: "/data1/lesliec/gabriel/cellphonedb_dir/cpdb_tutorial/db/test/v5.0.0/cellphonedb.zip"
+  sample_col: "dataset_slice"
+  ct_col: "SingleR_subtype_fib3_pruned_isolate_q0.8"
+  spatial_key: "X_spatial"
+  counts_layer: "raw_counts"
+  gene_col: "hgnc_symbol"
+  hvg_genes: 500          # highly variable genes, selected on the TRAIN slices only
+  include_lr_genes: true  # + partner genes of every kept LR pair
+  cache_dir: "./multislice/cache"
+
+# 16 slices -> 12 train / 2 validation / 2 test.
+# Each split holds one proximal (pcol) and one distal (dcol) slice, and each of the four experiment
+# dates contributes exactly one held-out slice, so no date or region is only seen in training.
+splits:
+  val:  ["20220518_WT_pcol_slice_2", "20211220_WT_dcol_slice_3"]
+  test: ["20220812_WT_pcol_slice_1", "20211030_WT_dcol_slice_4"]
+  # train = every other slice
+
+spatial_lr:
+  n_neighs: 6
+  complex_agg: "min"
+  min_lr_edge_frac: 0.001  # keep LR pairs nonzero on >= 0.1% of TRAIN edges
+
+model:
+  n_programs: 8
+  n_intrinsic: 64
+  hidden_dim: 128
+  activation: "relu"
+  input_type: "log_counts"
+  decoder_input: "with_intrinsic"
+  edge_norm: "batch"
+
+training:
+  device: "auto"
+  lr: 0.001
+  lambda_lr: 0.3
+  val_every: 2         # epochs between validation passes; one epoch = one step on each train slice
+  n_epochs: 12000
+  patience: 400        # epochs without validation improvement
+  min_delta: 0.0005
+
+outputs:
+  model_dir: "./artifacts_multislice/"
